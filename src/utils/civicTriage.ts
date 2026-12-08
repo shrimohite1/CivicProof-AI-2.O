@@ -3,8 +3,8 @@ import type {
   ComplaintCategory,
   ComplaintPriority,
   DuplicateCheckResult,
-} from '../types/civic';
-import { sanitizePii } from './piiSanitizer';
+} from '../types/civic.ts';
+import { sanitizePii } from './piiSanitizer.ts';
 
 export interface OfflineTriageInput {
   title: string;

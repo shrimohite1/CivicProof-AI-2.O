@@ -16,13 +16,13 @@ import {
   type ComplaintStatus,
   type DuplicateCheckResult,
   type UserRole,
-} from '../types/civic';
-import { sanitizePii } from '../utils/piiSanitizer';
+} from '../types/civic.ts';
+import { sanitizePii } from '../utils/piiSanitizer.ts';
 import {
   classifyComplaintOffline,
   detectDuplicatesOffline,
   type DuplicateCandidate,
-} from '../utils/civicTriage';
+} from '../utils/civicTriage.ts';
 
 const adminApp = getApps().length
   ? getApp()

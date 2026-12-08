@@ -1,80 +1,137 @@
-# FreshFarma — Autonomous, Privacy-First Direct Farm-to-Customer E-Commerce Platform
+# CivicProof AI – From Civic Complaints to Verified Action
+
+> **Verified Citizen Reporting, AI Municipal Triage, and Transparent Resolution Audit Ledger.**
+
+---
 
 ## 1. Project Title
-**FreshFarma — Autonomous, Privacy-First Direct Farm-to-Customer E-Commerce Platform**
+
+**CivicProof AI – From Civic Complaints to Verified Action**
+
+---
 
 ## 2. Chosen Vertical
-**Industries:** AgriTech, Hyperlocal Supply Chain & Direct-to-Consumer E-Commerce
+
+**Industries — Smart Cities, Civic Governance & Public Infrastructure**
+
+---
 
 ## 3. Problem Identified
-India's fresh produce supply chain suffers from three interlocking failures:
-1. **Middleman Margin Erosion:** Smallholder farmers and Farmer Producer Organizations (FPOs) typically receive only 25%–38% of retail value due to multi-tier mandi intermediaries.
-2. **Post-Harvest Spoilage Loss:** Nearly 18%–25% of perishable vegetables and leafy greens spoil in transit or stall on shelves because pricing remains static as produce ages.
-3. **PII Exposure in AI Workflows:** Consumer dietary prompts frequently contain phone numbers, UPI IDs, and email addresses that risk leaking into external LLM APIs without client-side sanitization.
+
+Urban residents regularly encounter hazardous potholes, overflowing garbage dumps, pressurized water leaks, unlit pedestrian crosswalks, and clogged storm drains. Yet traditional municipal grievance portals fail citizens and city engineers alike:
+- **Unstructured Intake & Misrouting:** Free-text submissions lack clear hazard prioritization, causing critical safety hazards (such as live electrical poles near schools) to sit behind routine maintenance requests.
+- **Duplicate Ticket Overload:** Neighbors independently submit dozens of redundant complaints for the exact same pothole or broken streetlight instead of consolidating community support on one trackable record.
+- **Opaque Resolution Lifecycle:** Citizens receive little to no audit trail or verifiable photographic proof showing that a municipal crew inspected, repaired, and resolved the issue.
+- **Privacy Exposure:** Unfiltered civic reports often leak personal phone numbers, Aadhaar/ID digits, UPI handles, or emails into third-party AI prompts or public logs.
+
+---
 
 ## 4. Target Audience
-- **Urban Residential Society Households:** Families seeking traceable, chemical-free morning harvests delivered via scheduled society cold-chain micro-hubs.
-- **Local Smallholder Farmers & FPOs:** Growers across Maharashtra, Karnataka, and Kerala who need transparent 89% direct payouts and automated rescue discounting before spoilage.
+
+- **Citizens & Neighborhood Associations:** Residents seeking a fast, privacy-safe, evidence-backed channel to report local infrastructure issues, endorse existing neighbor reports, and monitor real-time status updates.
+- **Municipal Civic Authorities & Field Engineers:** Public Works, Sanitation, Water Utilities, Electrical, and Stormwater units needing prioritized AI dispatch briefs, progress logging, and resolution evidence uploads.
+- **Municipal Administrators & Oversight Auditors:** Governance leads overseeing platform integrity, role-based access control (RBAC), spam/gibberish moderation, duplicate linking, and SLA resolution analytics.
+
+---
 
 ## 5. Proposed Solution
-FreshFarma implements a **4-stage autonomous farm-to-customer pipeline**:
-1. **Morning Harvest Telemetry:** FPO batches enter the catalog with exact origin, harvest age, stock weight, and a normalized `decayScore` (`0.00`–`1.00`).
-2. **Freshness-Decay Flash Pricing:** Any batch exceeding `decayScore > 0.60` automatically triggers a 25%–35% Flash Rescue discount in integer paise to clear inventory before spoilage.
-3. **Privacy-First Autonomous Basket Planning:** Customer preferences are scrubbed client-side (`sanitizePii`) to mask Indian mobile numbers, UPI handles, emails, and HTML tags before calling the server-side Gemini AI route (`POST /api/optimize-basket`), backed by an instant deterministic $O(N \log N)$ offline fallback.
-4. **89% Direct Fair-Trade Settlement:** Every cart checkout calculates an exact integer-paise split (`89%` direct to farmer, `7%` cold-chain logistics, `4%` platform reserve) routed to scheduled residential society cold-chain drop slots.
 
-## 6. Approach and Logic
-### Pipeline Workflow
+**CivicProof AI** transforms citizen grievances into an accountable, auditable civic action ledger:
+1. **Multimodal Gemini AI Triage (`POST /api/ai/analyze-complaint`):** Classifies complaints into 7 municipal categories, assigns safety-weighted priority (`Low`, `Medium`, `High`, `Critical`), generates a crisp dispatch summary, recommends the responsible municipal unit, and flags spam/gibberish submissions.
+2. **Semantic Duplicate Detection (`POST /api/ai/check-duplicates`):** Scans active public complaints so residents can add an atomic endorsement vote (`Support Existing Report Instead`) rather than flooding authorities with redundant tickets.
+3. **Client-Side & Server-Side PII Firewall (`src/utils/piiSanitizer.ts`):** Strips HTML markup, enforces a `5000`-character limit, and deterministically masks Indian phone numbers (`[PHONE_1]`), 12-digit ID/Aadhaar numbers (`[ID_1]`), UPI handles (`[UPI_1]`), and emails (`[EMAIL_1]`) locally before any external AI API call.
+4. **Deterministic Offline Triage Fallback (`src/utils/civicTriage.ts`):** Guarantees seamless classification, priority scoring, SLA assignment (`4h` / `24h` / `72h` / `168h`), and duplicate matching even if `GEMINI_API_KEY` is unconfigured or offline.
+5. **Backend-Enforced RBAC & Firestore Eight Pillars:** Separates Citizen, Civic Authority, and Administrator privileges across verified Firebase ID tokens (`server.ts`) and granular `firestore.rules` (isolated private PII subcollections, server timestamps, atomic endorsement increments, and locked terminal states).
+
+---
+
+## 6. Approach & Logic
+
+### System Architecture
+
 ```text
-[FPO Morning Harvest] ---> [Decay Telemetry (> 0.60)] ---> [Integer-Paise Flash Price]
-                                                                    |
-[Customer Preferences] --> [Client PII Sanitizer]                   v
-        |                  (Masks +91, UPI, Email, HTML) --> [Smart Basket Planner]
-        |                                                    /                   \
-        v                                            (Online: Gemini)    (Offline: Greedy O(N log N))
-[Fair-Trade Cart Drawer] <--- [Validated Basket Allocations] <---/
-        |
-        v
-[89% Farmer Payout | 7% Cold Chain | 4% Platform] ---> [Society Cold-Chain Micro-Hub Drop]
++-------------------------------------------------------------------------+
+|                    Browser Client (React 19 + Vite + Tailwind)          |
+|  - Skip-to-content & WCAG 2.1 AA landmarks, aria-live regions           |
+|  - Client PII Firewall (piiSanitizer.ts): masks PHONE/ID/UPI/EMAIL      |
+|  - Deterministic Offline Fallback (civicTriage.ts) if AI is offline     |
++--------------------+----------------------------------+-----------------+
+                     | HTTPS + Firebase Bearer ID Token | Firebase SDK
+                     v                                  v
++----------------------------------------+   +----------------------------+
+|   Express Backend (server.ts)          |   | Firebase Auth & Firestore  |
+| - firebase-admin verifyIdToken()       |   | - users/{uid}/private/info |
+| - RBAC middleware: citizen/auth/admin  |   | - complaints/{id} + media  |
+| - /api/ai/* -> Gemini API (Server Key) |   | - updates/ + supports/     |
+| - /api/complaints/:id/status -> Commit |   | - firestore.rules RBAC     |
++----------------------------------------+   +----------------------------+
 ```
 
-### Core Algorithmic & Security Invariants
-- **Integer-Paise Rule:** All currency values are stored and calculated strictly in integer paise (`Math.round(inr * 100)`), eliminating IEEE-754 floating-point rounding drift.
-- **Freshness-Decay Threshold:** `decayScore > 0.60` activates flash discounting (`25%` for `0.61–0.79`, `35%` for `>= 0.80`); `decayScore <= 0.60` stays at base harvest price.
-- **$O(N \log N)$ Basket Selection:** Eligible produce is ranked once by nutrition-per-rupee density, freshness-rescue priority, and preference keyword match, then greedily allocated strictly within `budgetPaise`.
-- **Zero-Trust Security Rules:** `process.env.GEMINI_API_KEY` stays strictly server-side inside `api/optimize-basket.ts`; static regex literals prevent ReDoS; HTML tags are stripped; no `dangerouslySetInnerHTML`; strict CSP and security headers are enforced via `vercel.json`.
+### Key Triage & Integrity Rules
+- **PII Scrubbing Order:** HTML tags stripped -> 12-digit IDs masked (`[ID_N]`) -> Indian `+91`/10-digit mobiles masked (`[PHONE_N]`) -> UPI handles masked (`[UPI_N]`) -> emails masked (`[EMAIL_N]`).
+- **Priority & SLA Assignment:** Critical hazards (electrocution, live wires, open manholes, flooding, school/hospital proximity) map to a `4`-hour SLA; High hazards map to `24` hours; Medium to `72` hours; Low to `168` hours.
+- **Terminal State Immutability:** Once a complaint reaches `Resolved` or `Rejected`, field Authorities are blocked at both `server.ts` (`HTTP 409`) and `firestore.rules` from modifying it; only an Administrator can reopen or moderate terminal tickets.
+
+---
 
 ## 7. Technology Stack
-- **Frontend:** React 19, TypeScript (strict mode), Tailwind CSS v4, Lucide React
-- **Build & Tooling:** Vite 8, ESLint 10, TypeScript 7
-- **AI Engine:** Google Gemini API (`@google/genai`, `gemini-4-hydrogen`) executed strictly server-side
-- **Testing:** Vitest, JSDOM, React Testing Library, User Event
-- **Deployment & Security:** Vercel Serverless Functions (`api/optimize-basket.ts`) + `vercel.json` HTTP security headers
+
+- **Frontend:** React 19, TypeScript (Strict Mode), Vite 8, Tailwind CSS v4, React Router v7, Lucide React
+- **Backend:** Node.js, Express 4, `tsx`, Firebase Admin SDK (`firebase-admin/auth`)
+- **Database & Auth:** Firebase Firestore (with Eight Pillars security rules), Firebase Authentication (Google Sign-In)
+- **AI Engine:** Google Gemini API (`@google/genai`) + deterministic offline rule-based triage engine (`src/utils/civicTriage.ts`)
+- **Security & Testing:** Vercel Security Headers (`vercel.json`), Vitest 5, JSDOM, React Testing Library, ESLint Security Rules linter
+
+---
 
 ## 8. How It Works
-- **Marketplace Storefront:** Displays morning-harvested produce cards with origin metadata, freshness flash discounts, live search, category tabs (`All`, `Vegetables`, `Fruits`, `Greens`, `Pantry & Roots`), organic-only filtering, and instant `+ Add` cart updates announced via `aria-live="polite"`.
-- **Autonomous Smart Basket Planner:** Accessible modal (`Escape` to close) where users enter weekly INR budget, household size, organic toggle, and dietary notes with a live sanitized-PII preview. Queries `/api/optimize-basket` or falls back automatically to `optimizeBasketOffline`.
-- **Fair-Trade Cart Drawer:** Slide-over drawer (`Escape` to close) with quantity steppers, society cold-chain drop slot selection, and live `89% / 7% / 4%` integer-paise revenue breakdown.
-- **Farmer & Admin Operations Desk:** Displays real-time harvest decay scores, active flash rescue batches, projected FPO direct earnings, and society micro-hub crate utilization.
 
-## 9. Deployment Instructions (Running Locally)
+1. **Authenticate:** Citizens, Civic Authorities, and Administrators sign in with verified Google accounts (`AuthContext.tsx`), which syncs with `users/{uid}` and verifies claims via `/api/auth/session`.
+2. **Report & Triage:** On `/report`, a citizen enters title, location, ward, description, and an optional compressed photo (`compressImageFile`). Locally scrubbed text is sent to `/api/ai/analyze-complaint` (or falls back to `classifyComplaintOffline`).
+3. **Prevent Duplicates:** Clicking **Check for Duplicates** scans open neighborhood tickets so citizens can endorse an existing report atomically via Firestore `writeBatch` (`supports/{uid}` + `increment(1)`).
+4. **Authority Dispatch & Verification:** Staff on `/authority` update status (`Submitted` -> `Under Review` -> `Assigned` -> `In Progress` -> `Resolved`), append official notes, upload before/after resolution proof, and dispatch real-time citizen notifications.
+5. **Admin Governance & Analytics:** Administrators on `/admin` inspect aggregate metrics, manage user roles/departments/suspensions, seed sample civic cases, and moderate flagged or duplicate reports.
+
+---
+
+## 9. Deployment Instructions
+
+### Prerequisites
+- Node.js `20+`
+- A Firebase project with Authentication (Google provider enabled) and Firestore database (`firebase-applet-config.json`)
+- A Google Gemini API key (`GEMINI_API_KEY`) configured in environment secrets (optional for demo due to deterministic offline fallback)
+
+### Local Development
 ```bash
-git clone <PUBLIC_GITHUB_REPOSITORY_URL>
-cd freshfarma
 npm install
 cp .env.example .env
-# Add your GEMINI_API_KEY in .env
-npm test
-npm run lint
-npm run build
+# Populate GEMINI_API_KEY in .env (keep secrets out of version control)
 npm run dev
 ```
 
+### Verification Commands
+```bash
+npm test              # Runs headless Vitest unit & smoke suite
+npm run typecheck     # Strict TypeScript compilation check (tsc --noEmit)
+npm run build         # Production Vite bundle build
+```
+
+### Cloud Deployment (Vercel Frontend + Render / Cloud Run Backend)
+1. **Frontend (Vercel):** Connect the repository, set build command `npm run build` and output directory `dist`. `vercel.json` automatically configures `Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+2. **Backend (Render / Cloud Run):** Set build command `npm install && npm run build`, start command `npm start`, and inject `GEMINI_API_KEY` and `NODE_ENV=production` in platform environment variables.
+3. **Firestore Rules:** Deploy `/firestore.rules` to your Firebase project (`firebase deploy --only firestore:rules`).
+
+---
+
 ## 10. Assumptions and Limitations
-- Catalog inventory and residential society cold-chain slots are modeled as deterministic local datasets for fast offline-capable evaluation; production deployments connect these modules to live FPO warehouse APIs and UPI payment webhooks.
-- If `GEMINI_API_KEY` is absent or upstream Gemini quotas are reached, the Smart Basket planner transparently switches to the local $O(N \log N)$ deterministic greedy optimizer without blocking checkout.
-- Payout splits (`89% / 7% / 4%`) reflect gross item subtotal calculations prior to external payment gateway settlement fees.
+
+- **Client-Side Image Compression Cap:** Uploaded evidence and resolution photos are compressed client-side (`maxDimension = 960px`, JPEG under `430 KB`) so media documents stay cleanly within Firestore's `1 MiB` document limit without requiring separate object storage buckets.
+- **Authentication Gate for Public Ledger Reads:** Per strict Firestore RBAC and privacy rules, signing in with a verified Google account is required to browse and endorse complaints on the live ledger.
+- **Offline Lexical Duplicate Matching Limit:** When Gemini AI is offline, `detectDuplicatesOffline` uses normalized token Jaccard similarity (`>= 55%`) + category boost, whereas online Gemini semantic matching handles paraphrased street descriptions more broadly.
+
+---
 
 ## 11. Live Application Link
-- **Live Application:** `https://freshfarma.vercel.app/`
-- **Public GitHub Repository:** `https://github.com/your-org/freshfarma`
+
+- **Live Deployed Applet:** Hosted on Google AI Studio / Cloud Run (preview active on port `3000`)
+- **Repository:** `<YOUR_GITHUB_REPOSITORY_URL>`

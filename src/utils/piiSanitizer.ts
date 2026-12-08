@@ -1,63 +1,54 @@
-const DEFAULT_MAX_INPUT_LENGTH = 500;
+const MAX_COMPLAINT_TEXT_LENGTH = 5000;
 
 const HTML_TAG_REGEX = /<[^>]*>/g;
+const COLLAPSE_WHITESPACE_REGEX = /\s+/g;
+const AADHAAR_ID_REGEX = /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g;
+const INDIAN_PHONE_REGEX = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g;
 const UPI_HANDLE_REGEX =
   /\b[a-zA-Z0-9._-]+@(?:okaxis|okicici|oksbi|okhdfcbank|ybl|upi|paytm|ibl|axl|apl)\b/gi;
 const EMAIL_REGEX = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/g;
-const INDIAN_PHONE_REGEX =
-  /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/g;
-const COLLAPSE_SPACES_REGEX = /\s+/g;
 
 /**
- * Strips HTML markup, normalizes whitespace, and caps input string length.
+ * Strips HTML markup, normalizes whitespace, and enforces a maximum character cap.
  */
 export function stripHtmlAndCap(
   input: string,
-  maxLength = DEFAULT_MAX_INPUT_LENGTH
+  maxLength = MAX_COMPLAINT_TEXT_LENGTH
 ): string {
-  const safeLimit = Math.max(1, Math.floor(maxLength));
-  const withoutTags = input.replace(HTML_TAG_REGEX, ' ');
-  return withoutTags
-    .replace(COLLAPSE_SPACES_REGEX, ' ')
+  if (!input) return '';
+  const limit = Math.max(1, Math.min(MAX_COMPLAINT_TEXT_LENGTH, Math.floor(maxLength)));
+  return input
+    .replace(HTML_TAG_REGEX, ' ')
+    .replace(COLLAPSE_WHITESPACE_REGEX, ' ')
     .trim()
-    .slice(0, safeLimit);
+    .slice(0, limit);
+}
+
+function replaceWithIndexedToken(
+  text: string,
+  pattern: RegExp,
+  prefix: string
+): string {
+  let index = 0;
+  return text.replace(pattern, () => {
+    index += 1;
+    return `[${prefix}_${index}]`;
+  });
 }
 
 /**
- * Sanitizes user-supplied text before it leaves the client or reaches AI models
- * by stripping HTML tags and redacting Indian mobile numbers, UPI IDs, and emails.
+ * Masks Indian mobile numbers, 12-digit Aadhaar/ID patterns, UPI handles,
+ * and email addresses with indexed placeholders before external API calls.
  */
 export function sanitizePii(
   input: string,
-  maxLength = DEFAULT_MAX_INPUT_LENGTH
+  maxLength = MAX_COMPLAINT_TEXT_LENGTH
 ): string {
-  if (!input) {
-    return '';
-  }
-
-  const cleaned = stripHtmlAndCap(input, maxLength);
-  return cleaned
-    .replace(UPI_HANDLE_REGEX, '[UPI_REDACTED]')
-    .replace(EMAIL_REGEX, '[EMAIL_REDACTED]')
-    .replace(INDIAN_PHONE_REGEX, '[PHONE_REDACTED]')
-    .slice(0, Math.max(1, Math.floor(maxLength)));
-}
-
-const UPI_CHECK_REGEX =
-  /\b[a-zA-Z0-9._-]+@(?:okaxis|okicici|oksbi|okhdfcbank|ybl|upi|paytm|ibl|axl|apl)\b/i;
-const EMAIL_CHECK_REGEX = /\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b/;
-const INDIAN_PHONE_CHECK_REGEX = /(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}\b/;
-
-/**
- * Checks whether a raw string contains detectable PII patterns prior to masking.
- */
-export function containsPii(input: string): boolean {
-  if (!input) {
-    return false;
-  }
-  return (
-    UPI_CHECK_REGEX.test(input) ||
-    EMAIL_CHECK_REGEX.test(input) ||
-    INDIAN_PHONE_CHECK_REGEX.test(input)
-  );
+  if (!input) return '';
+  const stripped = stripHtmlAndCap(input, maxLength);
+  const withoutIds = replaceWithIndexedToken(stripped, AADHAAR_ID_REGEX, 'ID');
+  const withoutPhones = replaceWithIndexedToken(withoutIds, INDIAN_PHONE_REGEX, 'PHONE');
+  const withoutUpi = replaceWithIndexedToken(withoutPhones, UPI_HANDLE_REGEX, 'UPI');
+  const withoutEmails = replaceWithIndexedToken(withoutUpi, EMAIL_REGEX, 'EMAIL');
+  return withoutEmails.slice(0, Math.max(1, Math.floor(maxLength)));
 }

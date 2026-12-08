@@ -1,0 +1,6 @@
+{
+  "name": "CivicProof AI",
+  "description": "From Civic Complaints to Verified Action — AI-powered civic issue reporting, triage, authority dispatch, and transparent public verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

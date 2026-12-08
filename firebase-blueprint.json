@@ -1,0 +1,432 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Public role and display metadata for a CivicProof AI user without PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["citizen", "authority", "admin"]
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for a user, accessible strictly by the account owner or an administrator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Structured civic complaint record with Gemini AI classification, priority assessment, and verification status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 2000
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Potholes & Roads",
+            "Garbage Accumulation",
+            "Water Leakage",
+            "Broken Streetlights",
+            "Drainage & Sewage",
+            "Public Infrastructure",
+            "Other Community Issue"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "ward": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Submitted",
+            "Under Review",
+            "Assigned",
+            "In Progress",
+            "Resolved",
+            "Rejected"
+          ]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "aiCategory": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "aiPriority": {
+          "type": "string",
+          "enum": ["Low", "Medium", "High", "Critical"]
+        },
+        "aiSummary": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "aiReasoning": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "duplicateOfId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "isSuspicious": {
+          "type": "boolean"
+        },
+        "suspiciousReason": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "reporterUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "assignedAuthorityUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "assignedDepartment": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "photoPath": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "hasEvidenceMedia": {
+          "type": "boolean"
+        },
+        "hasResolutionMedia": {
+          "type": "boolean"
+        },
+        "supportCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "category",
+        "location",
+        "ward",
+        "status",
+        "priority",
+        "aiCategory",
+        "aiPriority",
+        "aiSummary",
+        "aiReasoning",
+        "duplicateOfId",
+        "isSuspicious",
+        "suspiciousReason",
+        "isPublic",
+        "reporterUid",
+        "reporterName",
+        "assignedAuthorityUid",
+        "assignedDepartment",
+        "photoPath",
+        "hasEvidenceMedia",
+        "hasResolutionMedia",
+        "supportCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComplaintSupport": {
+      "title": "ComplaintSupport",
+      "description": "Single-user endorsement record preventing duplicate votes on a complaint.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "complaintId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "complaintId", "createdAt"]
+    },
+    "ComplaintUpdate": {
+      "title": "ComplaintUpdate",
+      "description": "Immutable audit log entry for status changes, authority progress notes, and resolution verification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "complaintId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "authorRole": {
+          "type": "string",
+          "enum": ["citizen", "authority", "admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Submitted",
+            "Under Review",
+            "Assigned",
+            "In Progress",
+            "Resolved",
+            "Rejected"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "complaintId", "authorUid", "authorName", "authorRole", "status", "note", "createdAt"]
+    },
+    "ComplaintMedia": {
+      "title": "ComplaintMedia",
+      "description": "Compressed photographic evidence or resolution proof stored separately from list documents.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "complaintId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uploaderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["evidence", "resolution"]
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 450000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "complaintId", "uploaderUid", "kind", "mimeType", "dataUrl", "createdAt"]
+    },
+    "CitizenNotification": {
+      "title": "CitizenNotification",
+      "description": "Status update notification delivered to the reporting citizen.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "complaintId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "complaintTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Submitted",
+            "Under Review",
+            "Assigned",
+            "In Progress",
+            "Resolved",
+            "Rejected"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "complaintId", "complaintTitle", "status", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public role and display metadata for each user."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated user PII (email)."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CitizenNotification" },
+      "description": "Citizen status update notifications."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Civic complaints with AI classification, priority, and verification workflow."
+    },
+    "/complaints/{complaintId}/supports/{userId}": {
+      "schema": { "$ref": "#/entities/ComplaintSupport" },
+      "description": "One-vote-per-user support endorsements."
+    },
+    "/complaints/{complaintId}/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/ComplaintUpdate" },
+      "description": "Chronological progress notes and status audit trail."
+    },
+    "/complaints/{complaintId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/ComplaintMedia" },
+      "description": "Supporting citizen photos and authority resolution evidence."
+    }
+  }
+}

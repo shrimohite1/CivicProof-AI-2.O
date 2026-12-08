@@ -85,6 +85,9 @@ export async function apiFetch<T>(
   url: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const apiBase = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+  const targetUrl = url.startsWith('/') ? `${apiBase}${url}` : url;
+
   const headers = new Headers(options.headers ?? {});
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
@@ -94,7 +97,7 @@ export async function apiFetch<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(url, { ...options, headers });
+  const response = await fetch(targetUrl, { ...options, headers });
   const text = await response.text();
   let parsed: Record<string, unknown> = {};
   try {

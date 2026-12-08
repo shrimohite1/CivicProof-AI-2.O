@@ -1,6 +1,6 @@
 {
-  "name": "FreshFarma",
-  "description": "Autonomous, Privacy-First Direct Farm-to-Customer E-Commerce Platform with integer-paise fair-trade pricing and Gemini AI basket optimization.",
+  "name": "CivicProof AI",
+  "description": "AI-powered civic issue reporting, triage, duplicate detection, and verified municipal action platform.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
